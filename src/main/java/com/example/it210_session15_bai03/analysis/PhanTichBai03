@@ -1,0 +1,44 @@
+1. Phân tích Input/Output (I/O)
+Input (Query Parameters từ URL):
+
+status (String): Trạng thái đơn hàng cần lọc (Mặc định: ALL).
+
+page (int): Số thứ tự trang người dùng muốn xem (Mặc định: 0).
+
+size (int): Số lượng đơn hàng trên mỗi trang (Mặc định: 10).
+
+sortBy (String): Tên trường cần sắp xếp (Mặc định: createdAt).
+
+direction (String): Hướng sắp xếp asc hoặc desc (Mặc định: desc).
+
+Output (Dữ liệu đóng gói vào Model):
+
+orderPage: Đối tượng Page<Order> chứa danh sách đơn hàng của trang hiện tại và
+các thông tin meta (tổng trang, trang hiện tại, có trang trước/sau không...).
+
+2. Đề xuất giải pháp Spring Data JPA
+Sử dụng bộ ba quyền lực của Spring Data:
+
+PagingAndSortingRepository: Interface cung cấp sẵn các phương thức nhận vào tham số phân trang.
+
+Pageable: Interface để định nghĩa yêu cầu phân trang (page, size, sort).
+
+PageRequest: Implementation của Pageable dùng để khởi tạo yêu cầu.
+
+Page<T>: Đối tượng bao bọc kết quả trả về, chứa dữ liệu và thông tin phân trang cho View.
+
+3. Thiết kế luồng xử lý
+Browser: Gửi request GET /orders?page=-5&sortBy=xyz.
+
+Controller: Tiếp nhận các tham số dưới dạng @RequestParam.
+
+Service: * Kiểm tra page: Nếu < 0 gán về 0. Nếu > totalPages gán về totalPages - 1.
+
+Kiểm tra sortBy: Kiểm tra xem trường này có tồn tại trong Entity không,
+nếu không gán về createdAt.
+
+Repository: Thực thi findAll(Pageable pageable).
+
+Controller: Nhận Page<Order>, đưa vào model.addAttribute().
+
+View: Hiển thị danh sách đơn hàng và vòng lặp tạo nút bấm phân trang.
